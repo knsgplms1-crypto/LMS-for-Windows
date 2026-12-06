@@ -1,0 +1,88 @@
+name: Build LMS for Windows Portable
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-windows-portable:
+    name: Build Portable LMS.EXE (Windows 7+ x64 & x86)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify Electron 22.x Windows 7 runtime pin
+        shell: pwsh
+        run: |
+          $pkg = Get-Content -Raw -Path "package.json" | ConvertFrom-Json
+          $electronVer = $pkg.devDependencies.electron
+          Write-Host "Configured Electron version: $electronVer"
+          if (-not ($electronVer -match '^22\.')) {
+            Write-Error "Electron version must remain on 22.x for Windows 7 compatibility."
+            exit 1
+          }
+
+      - name: Build Windows x64 Portable (LMS.EXE)
+        run: npm run build:win64
+
+      - name: Verify x64 LMS.EXE output
+        shell: pwsh
+        run: |
+          $exePath = "dist-electron/x64/LMS.EXE"
+          if (-not (Test-Path $exePath)) {
+            Write-Error "Expected portable executable not found at $exePath"
+            exit 1
+          }
+          $file = Get-Item $exePath
+          Write-Host "Built x64 executable: $($file.FullName) ($($file.Length) bytes)"
+          if ($file.Length -lt 30000000) {
+            Write-Error "Built x64 executable appears incomplete ($($file.Length) bytes)."
+            exit 1
+          }
+
+      - name: Upload Primary Portable Artifact (LMS-Windows-Portable)
+        uses: actions/upload-artifact@v4
+        with:
+          name: LMS-Windows-Portable
+          path: dist-electron/x64/LMS.EXE
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Build Windows x86 (32-bit) Portable (LMS.EXE)
+        run: npm run build:win32
+
+      - name: Verify x86 LMS.EXE output
+        shell: pwsh
+        run: |
+          $exePath = "dist-electron/x86/LMS.EXE"
+          if (-not (Test-Path $exePath)) {
+            Write-Error "Expected 32-bit portable executable not found at $exePath"
+            exit 1
+          }
+          $file = Get-Item $exePath
+          Write-Host "Built x86 executable: $($file.FullName) ($($file.Length) bytes)"
+          if ($file.Length -lt 30000000) {
+            Write-Error "Built x86 executable appears incomplete ($($file.Length) bytes)."
+            exit 1
+          }
+
+      - name: Upload 32-bit Windows 7 Portable Artifact (LMS-Windows-Portable-x86)
+        uses: actions/upload-artifact@v4
+        with:
+          name: LMS-Windows-Portable-x86
+          path: dist-electron/x86/LMS.EXE
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,33 @@
+appId: com.knsgp.lms.desktop
+productName: LMS
+copyright: Copyright © 2026 LMS
+asar: true
+npmRebuild: false
+buildDependenciesFromSource: false
+directories:
+  output: dist-electron
+  buildResources: assets
+files:
+  - main.js
+  - preload.js
+  - loading.html
+  - offline.html
+  - assets/icon.ico
+  - assets/icon.png
+  - "!node_modules/**/*"
+  - "!src/**/*"
+  - "!scripts/**/*"
+  - "!dist/**/*"
+  - "!dist-electron/**/*"
+  - "!.github/**/*"
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+  icon: assets/icon.ico
+  requestedExecutionLevel: asInvoker
+  verifyUpdateCodeSignature: false
+portable:
+  artifactName: LMS.EXE
+  unicode: true

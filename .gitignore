@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+dist-electron/
+out/
+coverage/
+.DS_Store
+Thumbs.db
+*.log
+*.exe
+*.blockmap
+.env*
+!.env.example
+

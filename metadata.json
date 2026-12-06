@@ -1,0 +1,6 @@
+{
+  "name": "LMS for Windows",
+  "description": "Portable Windows 7 desktop application wrapper for LMS built with Electron 22.3.27 and electron-builder.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
